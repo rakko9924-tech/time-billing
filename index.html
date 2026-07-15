@@ -1,0 +1,356 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>時間料金 会計</title>
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#eef1f8; --card:#ffffff; --ink:#16202f; --sub:#66728a;
+    --line:#e5e9f2; --field:#f7f9fd; --field-line:#dfe5f0;
+    --accent:#2f6df6; --accent-soft:#e9f0ff;
+    --normal:#2f6df6; --normal-bg:#e9f0ff;
+    --discount:#d9480f; --discount-bg:#fdeee2;
+    --good:#12946a;
+    --grad1:#2f6df6; --grad2:#5a8bff; --on-accent:#ffffff;
+    --shadow:0 1px 2px rgba(20,30,60,.05),0 8px 24px rgba(20,30,60,.06);
+    --shadow-r:0 10px 30px rgba(47,109,246,.28);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e1420; --card:#182233; --ink:#e9eef9; --sub:#93a0b8;
+      --line:#263349; --field:#111a28; --field-line:#2b3a52;
+      --accent:#4d84ff; --accent-soft:#1c2c48;
+      --normal:#7aa6ff; --normal-bg:#1b2b48;
+      --discount:#ff9f6b; --discount-bg:#37241a;
+      --good:#1fae7f;
+      --grad1:#2a5fd6; --grad2:#3f74e6; --on-accent:#ffffff;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.35);
+      --shadow-r:0 12px 34px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#eef1f8; --card:#ffffff; --ink:#16202f; --sub:#66728a;
+    --line:#e5e9f2; --field:#f7f9fd; --field-line:#dfe5f0;
+    --accent:#2f6df6; --accent-soft:#e9f0ff;
+    --normal:#2f6df6; --normal-bg:#e9f0ff;
+    --discount:#d9480f; --discount-bg:#fdeee2;
+    --good:#12946a;
+    --grad1:#2f6df6; --grad2:#5a8bff; --on-accent:#ffffff;
+    --shadow:0 1px 2px rgba(20,30,60,.05),0 8px 24px rgba(20,30,60,.06);
+    --shadow-r:0 10px 30px rgba(47,109,246,.28);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0e1420; --card:#182233; --ink:#e9eef9; --sub:#93a0b8;
+    --line:#263349; --field:#111a28; --field-line:#2b3a52;
+    --accent:#4d84ff; --accent-soft:#1c2c48;
+    --normal:#7aa6ff; --normal-bg:#1b2b48;
+    --discount:#ff9f6b; --discount-bg:#37241a;
+    --good:#1fae7f;
+    --grad1:#2a5fd6; --grad2:#3f74e6; --on-accent:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.35);
+    --shadow-r:0 12px 34px rgba(0,0,0,.45);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding:calc(env(safe-area-inset-top) + 4px) 14px calc(env(safe-area-inset-bottom) + 32px);
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{padding:22px 4px 8px}
+  header h1{font-size:21px;margin:0;letter-spacing:.01em;text-wrap:balance}
+  header p{margin:5px 0 0;color:var(--sub);font-size:12.5px;line-height:1.5}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px;margin-top:14px;box-shadow:var(--shadow);
+  }
+  .card h2{font-size:11px;margin:0 0 12px;color:var(--sub);font-weight:700;letter-spacing:.1em}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field label{display:block;font-size:12px;color:var(--sub);margin:0 0 6px;font-weight:600}
+  input[type=time],input[type=number]{
+    width:100%;font-size:17px;font-family:inherit;color:var(--ink);
+    background:var(--field);border:1px solid var(--field-line);border-radius:11px;
+    padding:11px 12px;outline:none;-webkit-appearance:none;appearance:none;
+    font-variant-numeric:tabular-nums;
+  }
+  input:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .suffix{position:relative}
+  .suffix input{padding-right:46px}
+  .suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:13px;pointer-events:none}
+
+  .toggle-head{display:flex;align-items:center;justify-content:space-between}
+  .toggle-head h2{margin:0}
+  .switch{position:relative;width:46px;height:28px;flex:none}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .slider{position:absolute;inset:0;background:var(--field-line);border-radius:999px;transition:background .2s;cursor:pointer}
+  .slider::before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .slider{background:var(--good)}
+  .switch input:checked + .slider::before{transform:translateX(18px)}
+  .switch input:focus-visible + .slider{box-shadow:0 0 0 3px var(--accent-soft)}
+  .disc-body{margin-top:12px;transition:opacity .2s}
+  .disc-body.off{opacity:.4;pointer-events:none}
+
+  .result{
+    background:linear-gradient(135deg,var(--grad1),var(--grad2));color:var(--on-accent);
+    border:none;box-shadow:var(--shadow-r);
+  }
+  .result h2{color:rgba(255,255,255,.82)}
+  .total{display:flex;align-items:baseline;gap:6px;margin:2px 0}
+  .total .yen{font-size:23px;font-weight:700}
+  .total .amt{font-size:46px;font-weight:800;letter-spacing:-.015em;line-height:1;font-variant-numeric:tabular-nums}
+  .meta{color:rgba(255,255,255,.92);font-size:13px;margin-top:6px}
+  .note{color:rgba(255,255,255,.85);font-size:11.5px;margin-top:8px;line-height:1.55}
+
+  .bd .blk{display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
+  .bd .blk:first-child{border-top:none}
+  .blk .no{width:26px;height:26px;flex:none;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+  .blk .info{flex:1;min-width:0}
+  .blk .span{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .blk .split{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .blk .amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .blk .amt b{font-size:15px}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:2px}
+  .tag.n{background:var(--normal-bg);color:var(--normal)}
+  .tag.d{background:var(--discount-bg);color:var(--discount)}
+  .mini{font-size:10.5px;color:var(--sub);font-weight:400}
+
+  .empty{color:var(--sub);font-size:14px;text-align:center;padding:10px 0}
+
+  details.rules{margin-top:14px}
+  details.rules summary{color:var(--sub);font-size:12.5px;cursor:pointer;padding:6px 2px;list-style-position:inside}
+  details.rules ul{margin:6px 0 0;padding-left:18px;color:var(--sub);font-size:12.5px;line-height:1.75}
+  details.rules b{color:var(--ink)}
+  .foot{text-align:center;color:var(--sub);font-size:11px;margin-top:16px;line-height:1.5}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>時間料金 会計</h1>
+    <p>開始・終了時刻を入れると料金を自動計算します</p>
+  </header>
+
+  <section class="card">
+    <h2>利用時間</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="start">開始時刻</label>
+        <input type="time" id="start">
+      </div>
+      <div class="field">
+        <label for="end">終了時刻</label>
+        <input type="time" id="end">
+      </div>
+    </div>
+  </section>
+
+  <section class="card result">
+    <h2>合計金額</h2>
+    <div class="total"><span class="yen">¥</span><span class="amt" id="total">0</span></div>
+    <div class="meta" id="meta">開始・終了時刻を入力してください</div>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>内訳（1時間ごと）</h2>
+    <div class="bd" id="breakdown"><div class="empty">—</div></div>
+  </section>
+
+  <section class="card">
+    <h2>料金設定</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="normalRate">通常料金</label>
+        <div class="suffix"><input type="number" id="normalRate" inputmode="numeric" min="0" step="50" value="1000"><span>円/時</span></div>
+      </div>
+      <div class="field">
+        <label for="discountRate">割引料金</label>
+        <div class="suffix"><input type="number" id="discountRate" inputmode="numeric" min="0" step="50" value="500"><span>円/時</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="toggle-head">
+      <h2>割引時間帯</h2>
+      <label class="switch"><input type="checkbox" id="discOn" checked><span class="slider"></span></label>
+    </div>
+    <div class="disc-body" id="discBody">
+      <div class="grid2">
+        <div class="field">
+          <label for="dStart">割引 開始</label>
+          <input type="time" id="dStart" value="17:00">
+        </div>
+        <div class="field">
+          <label for="dEnd">割引 終了</label>
+          <input type="time" id="dEnd" value="20:00">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <details class="rules">
+    <summary>計算ルール</summary>
+    <ul>
+      <li>利用時間を <b>60分ごと</b> のブロックに区切り、1分でも超えたら次の1時間分も課金します。</li>
+      <li>各ブロックは、通常時間と割引時間の <b>分数が多い方</b>（31分以上）の料金を採用します。</li>
+      <li>ちょうど <b>30分ずつ（半々）</b> のときは高い方の料金を採用します。</li>
+    </ul>
+  </details>
+
+  <div class="foot">端末内で計算・保存。データは送信されません。</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    start:$('start'), end:$('end'),
+    normalRate:$('normalRate'), discountRate:$('discountRate'),
+    discOn:$('discOn'), dStart:$('dStart'), dEnd:$('dEnd'), discBody:$('discBody'),
+    total:$('total'), meta:$('meta'), note:$('note'), breakdown:$('breakdown')
+  };
+
+  var STORE = 'time-billing-v1';
+  function saveSettings(){
+    try{
+      localStorage.setItem(STORE, JSON.stringify({
+        normalRate:els.normalRate.value, discountRate:els.discountRate.value,
+        discOn:els.discOn.checked, dStart:els.dStart.value, dEnd:els.dEnd.value
+      }));
+    }catch(e){}
+  }
+  function loadSettings(){
+    try{
+      var s = JSON.parse(localStorage.getItem(STORE)||'null');
+      if(!s) return;
+      if(s.normalRate!=null) els.normalRate.value = s.normalRate;
+      if(s.discountRate!=null) els.discountRate.value = s.discountRate;
+      if(s.discOn!=null) els.discOn.checked = !!s.discOn;
+      if(s.dStart) els.dStart.value = s.dStart;
+      if(s.dEnd) els.dEnd.value = s.dEnd;
+    }catch(e){}
+  }
+
+  function parseTime(str){
+    if(!str) return null;
+    var p = str.split(':'); if(p.length<2) return null;
+    var h = parseInt(p[0],10), m = parseInt(p[1],10);
+    if(isNaN(h)||isNaN(m)) return null;
+    return h*60+m;
+  }
+  function fmt(abs){
+    var t = ((abs%1440)+1440)%1440;
+    var h = Math.floor(t/60), m = t%60;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  function yen(n){ return n.toLocaleString('ja-JP'); }
+
+  function calc(){
+    saveSettings();
+    els.discBody.className = 'disc-body' + (els.discOn.checked ? '' : ' off');
+
+    var start = parseTime(els.start.value);
+    var end   = parseTime(els.end.value);
+    var normalRate   = Math.max(0, parseInt(els.normalRate.value,10)||0);
+    var discountRate = Math.max(0, parseInt(els.discountRate.value,10)||0);
+    var discOn = els.discOn.checked;
+    var dStart = parseTime(els.dStart.value);
+    var dEnd   = parseTime(els.dEnd.value);
+
+    if(start===null || end===null){
+      els.total.textContent = '0';
+      els.meta.textContent = '開始・終了時刻を入力してください';
+      els.note.textContent = '';
+      els.breakdown.innerHTML = '<div class="empty">—</div>';
+      return;
+    }
+
+    var sStart = start, sEnd = end, overnight = false;
+    if(sEnd < sStart){ sEnd += 1440; overnight = true; }
+    var duration = sEnd - sStart;
+    var blocks = Math.ceil(duration/60);
+
+    function isDisc(abs){
+      if(!discOn || dStart===null || dEnd===null || dStart===dEnd) return false;
+      var tod = ((abs%1440)+1440)%1440;
+      if(dStart < dEnd) return tod>=dStart && tod<dEnd;
+      return tod>=dStart || tod<dEnd; // 日をまたぐ割引帯
+    }
+
+    var total = 0, html = '';
+    for(var i=0;i<blocks;i++){
+      var bStart = sStart + i*60, bEnd = bStart + 60;
+      var dMin = 0;
+      for(var m=bStart;m<bEnd;m++){ if(isDisc(m)) dMin++; }
+      var nMin = 60 - dMin;
+
+      var rate, cls, label, tie=false;
+      if(dMin > nMin){ rate=discountRate; cls='d'; label='割引'; }
+      else if(nMin > dMin){ rate=normalRate; cls='n'; label='通常'; }
+      else { // 30分ずつ=半々 → 高い方
+        tie=true;
+        if(discountRate > normalRate){ rate=discountRate; cls='d'; label='割引'; }
+        else { rate=normalRate; cls='n'; label='通常'; }
+      }
+      total += rate;
+
+      var actualEnd = Math.min(bEnd, sEnd);
+      var partial = actualEnd < bEnd;
+
+      var split;
+      if(!discOn || dMin===0){ split = '通常 60分'; }
+      else if(dMin===60){ split = '割引 60分'; }
+      else { split = '通常 '+nMin+'分 / 割引 '+dMin+'分' + (tie?'（半々→高い方）':''); }
+
+      html += '<div class="blk">'
+        + '<div class="no">'+(i+1)+'</div>'
+        + '<div class="info">'
+        +   '<div class="span">'+fmt(bStart)+' – '+fmt(bEnd)
+        +     ' <span class="tag '+cls+'">'+label+'</span>'
+        +     (partial?' <span class="mini">実際は '+fmt(actualEnd)+' まで</span>':'')
+        +   '</div>'
+        +   '<div class="split">'+split+'</div>'
+        + '</div>'
+        + '<div class="amt"><b>¥'+yen(rate)+'</b></div>'
+        + '</div>';
+    }
+
+    els.total.textContent = yen(total);
+
+    if(duration<=0){
+      els.meta.textContent = '利用時間 0分';
+      els.breakdown.innerHTML = '<div class="empty">利用時間がありません</div>';
+    }else{
+      var h = Math.floor(duration/60), mm = duration%60;
+      var durTxt = (h>0? h+'時間':'') + (mm>0? mm+'分' : (h>0?'':'0分'));
+      els.meta.textContent = '利用 '+durTxt+' → '+blocks+'ブロック分';
+      els.breakdown.innerHTML = html;
+    }
+
+    var notes = [];
+    if(overnight) notes.push('※ 終了が開始より前のため翌日として計算しています。');
+    if(blocks>0 && (duration%60!==0)) notes.push('※ 端数はすべて1時間分に切り上げています。');
+    els.note.innerHTML = notes.join('<br>');
+  }
+
+  ['start','end','normalRate','discountRate','dStart','dEnd'].forEach(function(k){
+    els[k].addEventListener('input', calc);
+    els[k].addEventListener('change', calc);
+  });
+  els.discOn.addEventListener('change', calc);
+
+  loadSettings();
+  calc();
+})();
+</script>
